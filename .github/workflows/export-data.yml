@@ -1,0 +1,26 @@
+name: export-data
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy requests
+      - name: export candles
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          DATA_SOURCE: twelvedata
+        run: |
+          mkdir -p data
+          python -c "import gold_bot as g; c=g.Config(); g.get_candles(c,'15m',5000).to_csv('data/gold_15m.csv'); g.get_candles(c,'1h',2000).to_csv('data/gold_1h.csv')"
+      - name: commit data
+        run: |
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "export data" && git pull --rebase && git push)
