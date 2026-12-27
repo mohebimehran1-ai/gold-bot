@@ -40,7 +40,7 @@ H1 = pd.Timedelta("1h")
 
 
 def _e(name: str, default):
-v = os.getenv(name)
+    v = os.getenv(name)
 return default if v in (None, "") else type(default)(v)
 
 
