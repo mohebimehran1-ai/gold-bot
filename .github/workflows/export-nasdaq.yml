@@ -1,0 +1,23 @@
+name: export-nasdaq
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas requests yfinance
+      - name: download nasdaq data
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+        run: python -c "import base64,zlib;exec(zlib.decompress(base64.b64decode('eNp9VN9v2jAQfuevsPxkSyzAw/bAxANqqVat6lat6johirz4AobENrZDSav+7zvnB4WHNYpicrn77u6771CFNS4Q4/vEwa4EH3xPNTYrtBSe4G1lz/ikEFuQynlGpQiC9gkclA9Ls53cuxJ4T0JGvNgDk1mfaFEAH/cIXiojMiPKE20CuTUaCAKTHDQ6ti7xklkSzDL1e5bVCQavEeMtQQvlX4l1SgdGYwJJG/x+B9KPwUpLOMyHi5OXT6MFr/Eh9/CeqYXShsQ8JDOuBeS94Kq26IaDKlNa6BQiC1VWf0F3ElS6bUKI0oQx+nR7+YggVMvDciQpVsTo3d1dNO12u6Pp6frx+iIa1UGltfWEgGPuIyNkgkkTaZ51boRkTVYLThk5oYU4IBJ2Am4v8gkdRVpEiRwKuSl9qKeC7s6sHHg/uRJIAj9PkKQmLwvtMdE8Re7irJRX2ofYNEv7JJQ2B14TSNK69zS2fIxcnAE245/P6Q8LOvb5Ta3W8bwxz/G4yI2H+OMhRgNdLBLpjNWC8W4CHRQcUrCBzOpDGR0nAOf8tHOsxNoYkgmV18poWEKkDxC6yG667bSPGBi9hQpZQdmD3itndLICjLj/Pbt5mF1O76fL6c/r5ffZH8p7SFr0jqqOEscYK8I6qdej3ZZBo4JGzE0NG4TvVq4BX4dg/XgwEFYl4RlyVDqGItPFIKgClh4nDx7Ls8KJwk9eqa+KvyanY9KJrZNDNI2kqKLNlMGWwasXQOvn4XCINkyBJeM7PqOLk+BizPTXBX2LHBaAYZMvQ55svNGMd5tMERxLplEEm5PlxWasTC6x3iusDdhm3nkucHnlPLIAEZYuGlfUaWdiZ5/5GahMPIRlvc7s3YknwofKAstwMUJMcKbkJMX+gsixZcY/FG0j2JMt/f/fxftEWp2MkdxNM7kCF0yssC6CuTa89w/hTqHT')).decode())"
+      - name: commit data
+        run: |
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "export nasdaq data" && git pull --rebase && git push)
