@@ -10,6 +10,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pandas numpy requests
-      - run: python backtest.py
+      - run: python backtest_c.py
         env:
           TD_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
